@@ -61,7 +61,7 @@
                             <option value="ditagihkan">Selesai / Ditagihkan</option>
                         </select>
                     </div>
-                    <button type="button" class="btn btn-secondary">+ Input PO Baru</button>
+                    <button type="button" class="btn btn-secondary" data-modal="modal-po">+ Input PO Baru</button>
                 </div>
 
                 <div class="table-container">
@@ -194,6 +194,55 @@
 
         </section>
     </main>
+
+    <!-- MODAL POP-UP: INPUT PO BARU -->
+    <div id="modal-po" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 class="modal-title">Input Purchase Order (PO) Baru</h2>
+                <button type="button" class="modal-close">&times;</button>
+            </div>
+
+            <form action="" id="form-tambah-po">
+                <div class="form-group">
+                    <label for="input-no-po" class="form-label">Nomor PO</label>
+                    <input type="text" id="input-no-po" class="form-control" placeholder="Contoh: PO/CSA/26/P095523"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-tanggal-po" class="form-label">Tanggal PO</label>
+                    <input type="date" id="input-tanggal-po" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-klien-po" class="form-label">Klien / Customer</label>
+                    <input type="text" id="input-klien-po" class="form-control"
+                        placeholder="Contoh: PT. Ciptajaya Sejahtera Abadi" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-nilai-po" class="form-label">Nilai Proyek (Rp)</label>
+                    <input type="number" id="input-nilai-po" class="form-control" placeholder="Contoh: 15000000" min="0"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-status-po" class="form-label">Status PO</label>
+                    <select id="input-status-po" class="form-control">
+                        <option value="Baru">Baru</option>
+                        <option value="Diproses">Diproses</option>
+                        <option value="Ditagihkan">Ditagihkan</option>
+                    </select>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan PO</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
 
     <!-- 3. Memanggil file JavaScript terpusat -->

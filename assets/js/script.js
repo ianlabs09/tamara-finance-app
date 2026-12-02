@@ -133,6 +133,81 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+
+    // 4. LOGIKA HAPUS BARIS TABEL (Event Delegation)
+    document.addEventListener('click', function (e) {
+        if (e.target.classList.contains('action-link') && e.target.classList.contains('text-danger')) {
+            const row = e.target.closest('tr');
+            if (!row) return;
+
+            const namaData = row.querySelector('td').textContent;
+            const konfirmasi = confirm(`Yakin ingin menghapus data "${namaData}"?`);
+
+            if (konfirmasi) {
+                row.remove();
+            }
+        }
+    });
+
+    // 5. LOGIKA TAMBAH DATA PO BARU (Modul Penjualan)
+    const formPo = document.getElementById('form-tambah-po');
+    if (formPo) {
+        formPo.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const noPo = document.getElementById('input-no-po').value.trim();
+            const tanggalRaw = document.getElementById('input-tanggal-po').value;
+            const klien = document.getElementById('input-klien-po').value.trim();
+            const nilaiAngka = Number(document.getElementById('input-nilai-po').value);
+            const statusPo = document.getElementById('input-status-po').value;
+
+            // Format tanggal dari YYYY-MM-DD menjadi format Indonesia (misal: 02 Des 2026)
+            const tanggalObj = new Date(tanggalRaw + 'T00:00:00');
+            const tanggalFormatted = tanggalObj.toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+
+            // Format angka mentah menjadi format ribuan Rupiah (misal: Rp 15.000.000)
+            const nilaiRupiah = 'Rp ' + nilaiAngka.toLocaleString('id-ID');
+
+            // Tentukan warna badge & ketersediaan tombol Generate Invoice sesuai status
+            let badgeClass = 'badge-po';
+            let tombolInvoice = '<button type="button" class="btn btn-primary btn-sm">Generate Invoice</button>';
+
+            if (statusPo === 'Diproses') {
+                badgeClass = 'badge-proses';
+            } else if (statusPo === 'Ditagihkan') {
+                badgeClass = 'badge-lunas';
+                tombolInvoice = '';
+            }
+
+            const tbodyPo = document.querySelector('#tab-po tbody');
+            if (tbodyPo) {
+                const newRow = `
+                    <tr>
+                        <td class="code-primary">${noPo}</td>
+                        <td>${tanggalFormatted}</td>
+                        <td>${klien}</td>
+                        <td class="ref-code">${nilaiRupiah}</td>
+                        <td><span class="badge ${badgeClass}">${statusPo}</span></td>
+                        <td>
+                            <span class="action-link">Lihat Detail</span>
+                            ${tombolInvoice}
+                        </td>
+                    </tr>
+                `;
+                tbodyPo.insertAdjacentHTML('afterbegin', newRow);
+            }
+
+            formPo.reset();
+            const modalPo = document.getElementById('modal-po');
+            if (modalPo) {
+                modalPo.classList.remove('active');
+            }
+        });
+    }
 });
 
 
