@@ -374,4 +374,233 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+
+    // =========================================================================
+    // 8. FUNGSI PEMBANTU: TOAST NOTIFIKASI (Bisa Dipakai Ulang di Semua Halaman)
+    // =========================================================================
+
+    function tampilkanToast(pesan) {
+        // Cek apakah elemen toast sudah pernah dibuat di <body>, jika belum buat baru.
+        let toast = document.querySelector('.toast-notification');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            document.body.appendChild(toast);
+        }
+
+        // Isi teks notifikasi lalu tambahkan class 'show' agar muncul dengan animasi naik.
+        toast.textContent = pesan;
+        toast.classList.add('show');
+
+        // Gunakan setTimeout untuk otomatis menyembunyikan toast setelah 3 detik (3000 milidetik).
+        setTimeout(function () {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+
+
+    // =========================================================================
+    // 9. LOGIKA TAMBAH DATA VENDOR & LAYANAN (Master Data)
+    // =========================================================================
+
+    // --- A. Form Tambah Vendor ---
+    const formVendor = document.getElementById('form-tambah-vendor');
+    if (formVendor) {
+        formVendor.addEventListener('submit', function (e) {
+            e.preventDefault(); // Cegah reload halaman
+
+            // Ambil semua nilai input dari modal vendor
+            const namaVendor = document.getElementById('input-nama-vendor').value.trim();
+            const kategori = document.getElementById('input-kategori-vendor').value.trim();
+            const pic = document.getElementById('input-pic-vendor').value.trim();
+            const email = document.getElementById('input-email-vendor').value.trim();
+
+            // Sisipkan baris baru di paling bawah tabel Vendor (#tab-vendor tbody)
+            const tbodyVendor = document.querySelector('#tab-vendor tbody');
+            if (tbodyVendor) {
+                const newVendorRow = `
+                    <tr>
+                        <td class="ref-code">${namaVendor}</td>
+                        <td>${kategori}</td>
+                        <td>${pic}</td>
+                        <td>${email}</td>
+                        <td>
+                            <span class="action-link">Edit</span>
+                            <span class="action-link text-danger">Hapus</span>
+                        </td>
+                    </tr>
+                `;
+                tbodyVendor.insertAdjacentHTML('beforeend', newVendorRow);
+            }
+
+            // Kosongkan form, tutup modal, dan tampilkan toast sukses
+            formVendor.reset();
+            const modalVendor = document.getElementById('modal-vendor');
+            if (modalVendor) modalVendor.classList.remove('active');
+            tampilkanToast(`Vendor "${namaVendor}" berhasil ditambahkan!`);
+        });
+    }
+
+    // --- B. Form Tambah Layanan / Produk ---
+    const formLayanan = document.getElementById('form-tambah-layanan');
+    if (formLayanan) {
+        formLayanan.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const kode = document.getElementById('input-kode-layanan').value.trim();
+            const namaLayanan = document.getElementById('input-nama-layanan').value.trim();
+            const satuan = document.getElementById('input-satuan-layanan').value.trim();
+
+            // Ubah string angka input menjadi Number agar bisa diformat ke ribuan Rupiah
+            const hargaAngka = Number(document.getElementById('input-harga-layanan').value);
+            const hargaRupiah = 'Rp ' + hargaAngka.toLocaleString('id-ID');
+
+            // Sisipkan baris baru di paling bawah tabel Layanan (#tab-layanan tbody)
+            const tbodyLayanan = document.querySelector('#tab-layanan tbody');
+            if (tbodyLayanan) {
+                const newLayananRow = `
+                    <tr>
+                        <td class="ref-code">${kode}</td>
+                        <td>${namaLayanan}</td>
+                        <td>${satuan}</td>
+                        <td>${hargaRupiah}</td>
+                        <td>
+                            <span class="action-link">Edit</span>
+                            <span class="action-link text-danger">Hapus</span>
+                        </td>
+                    </tr>
+                `;
+                tbodyLayanan.insertAdjacentHTML('beforeend', newLayananRow);
+            }
+
+            formLayanan.reset();
+            const modalLayanan = document.getElementById('modal-layanan');
+            if (modalLayanan) modalLayanan.classList.remove('active');
+            tampilkanToast(`Layanan "${namaLayanan}" berhasil ditambahkan!`);
+        });
+    }
+
+
+    // =========================================================================
+    // 10. LOGIKA BUAT INVOICE MANUAL (Modul Penjualan)
+    // =========================================================================
+
+    const formInvoice = document.getElementById('form-tambah-invoice');
+    if (formInvoice) {
+        formInvoice.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const noInvoice = document.getElementById('input-no-invoice').value.trim();
+            const tanggalRaw = document.getElementById('input-tanggal-invoice').value;
+            const klien = document.getElementById('input-klien-invoice').value.trim();
+            const totalAngka = Number(document.getElementById('input-total-invoice').value);
+            const statusInvoice = document.getElementById('input-status-invoice').value;
+
+            // Format tanggal YYYY-MM-DD menjadi gaya Indonesia (misal: 03 Des 2026)
+            const tanggalObj = new Date(tanggalRaw + 'T00:00:00');
+            const tanggalFormatted = tanggalObj.toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+
+            // Format angka mentah menjadi format Rupiah
+            const totalRupiah = 'Rp ' + totalAngka.toLocaleString('id-ID');
+
+            // Tentukan warna badge & aksi sesuai status (jika Lunas tampilkan Unduh PDF, selain itu Edit)
+            let badgeClass = 'badge-belum';
+            let aksiKedua = '<span class="action-link text-accent">Edit</span>';
+
+            if (statusInvoice === 'Lunas') {
+                badgeClass = 'badge-lunas';
+                aksiKedua = '<span class="action-link">Unduh PDF</span>';
+            } else if (statusInvoice === 'Draft') {
+                badgeClass = 'badge-draft';
+            }
+
+            // Sisipkan invoice baru di urutan PALING ATAS tabel Daftar Invoice (#tab-invoice tbody)
+            const tbodyInvoice = document.querySelector('#tab-invoice tbody');
+            if (tbodyInvoice) {
+                const newInvoiceRow = `
+                    <tr>
+                        <td class="code-primary">${noInvoice}</td>
+                        <td>${tanggalFormatted}</td>
+                        <td>${klien}</td>
+                        <td class="ref-code">${totalRupiah}</td>
+                        <td><span class="badge ${badgeClass}">${statusInvoice}</span></td>
+                        <td>
+                            <span class="action-link">Lihat</span>
+                            ${aksiKedua}
+                        </td>
+                    </tr>
+                `;
+                tbodyInvoice.insertAdjacentHTML('afterbegin', newInvoiceRow);
+            }
+
+            formInvoice.reset();
+            const modalInvoice = document.getElementById('modal-invoice');
+            if (modalInvoice) modalInvoice.classList.remove('active');
+            tampilkanToast(`Invoice ${noInvoice} berhasil disimpan!`);
+        });
+    }
+
+
+    // =========================================================================
+    // 11. LOGIKA FILTER BULAN BUKU KAS (Modul Keuangan)
+    // =========================================================================
+
+    const filterMonth = document.getElementById('filter-month');
+    if (filterMonth) {
+        // Kamus konversi angka bulan ('01'..'12') ke singkatan bulan bahasa Indonesia di tabel
+        const petaBulan = {
+            '01': 'jan', '02': 'feb', '03': 'mar', '04': 'apr',
+            '05': 'mei', '06': 'jun', '07': 'jul', '08': 'agu',
+            '09': 'sep', '10': 'okt', '11': 'nov', '12': 'des'
+        };
+
+        filterMonth.addEventListener('change', function () {
+            const nilaiBulan = filterMonth.value; // Contoh: "2026-10" atau "" (Semua Bulan)
+            const rowsKas = document.querySelectorAll('.table-container tbody tr');
+
+            // Pisahkan "2026-10" pada tanda '-' menjadi array ['2026', '10']
+            // lalu rakit jadi potongan teks yang cocok dengan kolom Tanggal, misal: "okt 2026"
+            let targetTeks = '';
+            if (nilaiBulan !== '') {
+                const [tahun, kodeBulan] = nilaiBulan.split('-');
+                targetTeks = `${petaBulan[kodeBulan]} ${tahun}`;
+            }
+
+            // Periksa kolom pertama (Tanggal) pada setiap baris tabel mutasi kas
+            rowsKas.forEach(function (row) {
+                const teksTanggal = row.querySelector('td').textContent.toLowerCase();
+
+                // Tampilkan baris jika memilih "Semua Bulan" ATAU teks tanggal mengandung bulan yang dipilih
+                // Catatan khusus Agustus: dukung baik penulisan "agu" maupun "ags"
+                const cocokBulan = (targetTeks === '')
+                    || teksTanggal.includes(targetTeks)
+                    || (targetTeks.startsWith('agu') && teksTanggal.includes(targetTeks.replace('agu', 'ags')));
+
+                row.style.display = cocokBulan ? '' : 'none';
+            });
+        });
+    }
+
+
+    // =========================================================================
+    // 12. LOGIKA NOTIFIKASI SIMPAN PENGATURAN (Halaman Pengaturan)
+    // =========================================================================
+
+    const formPengaturan = document.getElementById('form-pengaturan');
+    if (formPengaturan) {
+        formPengaturan.addEventListener('submit', function (e) {
+            // Cegah halaman reload agar nilai yang baru diubah tetap tampil di kotak input
+            e.preventDefault();
+
+            // Ambil nama perusahaan untuk dimasukkan ke pesan notifikasi
+            const namaPerusahaan = document.getElementById('company-name').value.trim();
+
+            // Munculkan toast hijau melayang di pojok kanan bawah selama 3 detik
+            tampilkanToast(`Pengaturan "${namaPerusahaan}" berhasil disimpan!`);
+        });
+    }
 });

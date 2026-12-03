@@ -100,7 +100,7 @@
             <div id="tab-vendor" class="tab-content">
                 <div class="action-bar">
                     <input type="text" class="search-input" placeholder="Cari Nama Vendor atau Layanan...">
-                    <button type="button" class="btn btn-primary">+ Tambah Vendor</button>
+                    <button type="button" class="btn btn-primary" data-modal="modal-vendor">+ Tambah Vendor</button>
                 </div>
                 <div class="table-container">
                     <table>
@@ -133,7 +133,7 @@
             <div id="tab-layanan" class="tab-content">
                 <div class="action-bar">
                     <input type="text" class="search-input" placeholder="Cari Nama Layanan atau Produk...">
-                    <button type="button" class="btn btn-primary">+ Tambah Layanan</button>
+                    <button type="button" class="btn btn-primary" data-modal="modal-layanan">+ Tambah Layanan</button>
                 </div>
 
                 <div class="table-container">
@@ -205,7 +205,79 @@
         </div>
      </div>
 
+     <!-- MODAL POP-UP: TAMBAH VENDOR -->
+    <div id="modal-vendor" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 class="modal-title">Tambah Data Vendor Baru</h2>
+                <button type="button" class="modal-close">&times;</button>
+            </div>
 
+            <form id="form-tambah-vendor">
+                <div class="form-group">
+                    <label for="input-nama-vendor" class="form-label">Nama Vendor</label>
+                    <input type="text" id="input-nama-vendor" class="form-control" placeholder="Contoh: PT. Media Digital" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-kategori-vendor" class="form-label">Kategori</label>
+                    <input type="text" id="input-kategori-vendor" class="form-control" placeholder="Contoh: Hosting & Infrastruktur" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-pic-vendor" class="form-label">Kontak PIC</label>
+                    <input type="text" id="input-pic-vendor" class="form-control" placeholder="Contoh: 0811-2233-4455" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-email-vendor" class="form-label">Email</label>
+                    <input type="email" id="input-email-vendor" class="form-control" placeholder="Contoh: billing@mediadigital.id" required>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Vendor</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL POP-UP: TAMBAH LAYANAN -->
+    <div id="modal-layanan" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 class="modal-title">Tambah Data Layanan / Produk</h2>
+                <button type="button" class="modal-close">&times;</button>
+            </div>
+
+            <form id="form-tambah-layanan">
+                <div class="form-group">
+                    <label for="input-kode-layanan" class="form-label">Kode Layanan</label>
+                    <input type="text" id="input-kode-layanan" class="form-control" placeholder="Contoh: SRV-002" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-nama-layanan" class="form-label">Nama Layanan / Produk</label>
+                    <input type="text" id="input-nama-layanan" class="form-control" placeholder="Contoh: Maintenance Server Bulanan" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-satuan-layanan" class="form-label">Satuan</label>
+                    <input type="text" id="input-satuan-layanan" class="form-control" placeholder="Contoh: Lot / Bulan / Unit" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-harga-layanan" class="form-label">Harga Standar (Rp)</label>
+                    <input type="number" id="input-harga-layanan" class="form-control" placeholder="Contoh: 5000000" min="0" required>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Layanan</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <script src="assets/js/script.js"></script>
 </body>

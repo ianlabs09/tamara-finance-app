@@ -130,7 +130,8 @@
                             <option value="draft">Draft</option>
                         </select>
                     </div>
-                    <button type="button" class="btn btn-accent">+ Buat Invoice Manual</button>
+                    <button type="button" class="btn btn-accent" data-modal="modal-invoice">+ Buat Invoice
+                        Manual</button>
                 </div>
 
                 <div class="table-container">
@@ -239,6 +240,55 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-cancel">Batal</button>
                     <button type="submit" class="btn btn-primary">Simpan PO</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL POP-UP: BUAT INVOICE MANUAL -->
+    <div id="modal-invoice" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 class="modal-title">Buat Invoice Manual</h2>
+                <button type="button" class="modal-close">&times;</button>
+            </div>
+
+            <form id="form-tambah-invoice">
+                <div class="form-group">
+                    <label for="input-no-invoice" class="form-label">Nomor Invoice</label>
+                    <input type="text" id="input-no-invoice" class="form-control" placeholder="Contoh: INV/2026/12/004"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-tanggal-invoice" class="form-label">Tanggal Invoice</label>
+                    <input type="date" id="input-tanggal-invoice" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-klien-invoice" class="form-label">Klien / Customer</label>
+                    <input type="text" id="input-klien-invoice" class="form-control"
+                        placeholder="Contoh: PT. Ciptajaya Sejahtera Abadi" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-total-invoice" class="form-label">Total Tagihan (Rp)</label>
+                    <input type="number" id="input-total-invoice" class="form-control" placeholder="Contoh: 12500000"
+                        min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-status-invoice" class="form-label">Status Invoice</label>
+                    <select id="input-status-invoice" class="form-control">
+                        <option value="Belum Dibayar">Belum Dibayar</option>
+                        <option value="Lunas">Lunas</option>
+                        <option value="Draft">Draft</option>
+                    </select>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Invoice</button>
                 </div>
             </form>
         </div>
