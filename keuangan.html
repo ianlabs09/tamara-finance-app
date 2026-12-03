@@ -56,8 +56,10 @@
                 </div>
 
                 <div class="btn-group">
-                    <button type="button" class="btn btn-success">+ Catat Kas Masuk</button>
-                    <button type="button" class="btn btn-danger">- Catat Kas Keluar</button>
+                    <button type="button" class="btn btn-success" data-modal="modal-kas" data-tipe="masuk">+ Catat Kas
+                        Masuk</button>
+                    <button type="button" class="btn btn-danger" data-modal="modal-kas" data-tipe="keluar">- Catat Kas
+                        Keluar</button>
                 </div>
             </div>
 
@@ -82,7 +84,8 @@
                             <td class="amount-out">- Rp 1.500.000</td>
                         </tr>
                         <tr>
-                            <td>02 Okt 2026</td> <td>Pelunasan INV/2026/10/001</td>
+                            <td>02 Okt 2026</td>
+                            <td>Pelunasan INV/2026/10/001</td>
                             <td><span class="badge badge-lunas">KAS MASUK</span></td>
                             <td>Pendapatan Klien</td>
                             <td class="amount-in">+ Rp 28.000.000</td>
@@ -92,6 +95,53 @@
             </div>
         </section>
     </main>
+
+    <!-- MODAL POP-UP: CATAT KAS MASUK / KELUAR -->
+    <div id="modal-kas" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 class="modal-title">Catat Transaksi Kas</h2>
+                <button type="button" class="modal-close">&times;</button>
+            </div>
+
+            <form id="form-catat-kas">
+                <div class="form-group">
+                    <label for="input-tanggal-kas" class="form-label">Tanggal Transaksi</label>
+                    <input type="date" id="input-tanggal-kas" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-jenis-kas" class="form-label">Jenis Transaksi</label>
+                    <select id="input-jenis-kas" class="form-control">
+                        <option value="masuk">Kas Masuk (Pemasukan)</option>
+                        <option value="keluar">Kas Keluar (Pengeluaran)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-keterangan-kas" class="form-label">Keterangan</label>
+                    <input type="text" id="input-keterangan-kas" class="form-control" placeholder="Contoh: Pelunasan INV/2026/10/003" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-kategori-kas" class="form-label">Kategori</label>
+                    <input type="text" id="input-kategori-kas" class="form-control" placeholder="Contoh: Pembayaran Proyek / Operasional" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-nominal-kas" class="form-label">Nominal (Rp)</label>
+                    <input type="number" id="input-nominal-kas" class="form-control" placeholder="Contoh: 5000000" min="0" required>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Transaksi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="assets/js/script.js"></script>
 
 </body>
 
