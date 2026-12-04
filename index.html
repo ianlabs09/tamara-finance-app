@@ -52,15 +52,15 @@
             <div class="card-container">
                 <div class="card card-blue">
                     <div class="card-title">Total Saldo Kas</div>
-                    <div class="card-value">Rp 125.500.000</div>
+                    <div id="dash-saldo-kas" class="card-value">Rp 0</div>
                 </div>
                 <div class="card card-pink">
                     <div class="card-title">Total Piutang (Belum Dibayarkan)</div>
-                    <div class="card-value">Rp 45.200.000</div>
+                    <div id="dash-total-piutang" class="card-value">Rp 0</div>
                 </div>
                 <div class="card card-green">
                     <div class="card-title">Pendapatan Bulan Ini</div>
-                    <div class="card-value">Rp 82.000.000</div>
+                    <div id="dash-pendapatan-bulan" class="card-value">Rp 0</div>
                 </div>
 
             </div>
@@ -70,10 +70,14 @@
 
                 <!-- Kolom Kiri: Grafik Arus Kas -->
                 <div class="chart-placeholder">
-                    <div class="chart-title">Grafik Arus Kas (Bulan Ini)</div>
-                    <div class="chart-box">
-                        <div class="chart-line"></div>
+                    <div class="chart-header">
+                        <div class="chart-title">Grafik Arus Kas (Per Bulan)</div>
+                        <div class="chart-legend">
+                            <span class="legend-item"><span class="legend-dot dot-in"></span>Kas Masuk</span>
+                            <span class="legend-item"><span class="legend-dot dot-out"></span>Kas Keluar</span>
+                        </div>
                     </div>
+                    <div id="dash-chart-box" class="chart-bars"></div>
                 </div>
 
                 <!-- Kolom Kanan: Tabel Aktivitas Terkini -->
@@ -86,30 +90,15 @@
                                 <th>Status</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <tr>
-                                <td class="ref-code">INV/2026/10/001</td>
-                                <td><span class="badge badge-lunas">LUNAS</span></td>
-                            </tr>
-                            <tr>
-                                <td class="ref-code">INV/2026/10/002</td>
-                                <td><span class="badge badge-belum">BELUM BAYAR</span></td>
-                            </tr>
-                            <tr>
-                                <td class="ref-code">PO-IN-009</td>
-                                <td><span class="badge badge-po">PO MASUK</span></td>
-                            </tr>
-                            <tr>
-                                <td class="ref-code">INV/2026/10/003</td>
-                                <td><span class="badge badge-lunas">LUNAS</span></td>
-                            </tr>
-                        </tbody>
+                        <tbody id="dash-aktivitas-tbody"></tbody>
                     </table>
                 </div>
             </div>
         </section>
 
     </main>
+
+    <script src="assets/js/script.js"></script>
 </body>
 
 </html>

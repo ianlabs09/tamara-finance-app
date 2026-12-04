@@ -231,6 +231,101 @@ body {
     opacity: 0.7;
 }
 
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.chart-header .chart-title {
+    margin-bottom: 0;
+}
+
+.chart-legend {
+    display: flex;
+    gap: 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+}
+
+.dot-in {
+    background-color: var(--success-green);
+}
+
+.dot-out {
+    background-color: var(--danger-red);
+}
+
+.chart-bars {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    gap: 16px;
+    min-height: 200px;
+    padding: 15px 10px 0 10px;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.chart-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    height: 100%;
+    justify-content: flex-end;
+}
+
+.bar-pair {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 170px;
+    width: 100%;
+    justify-content: center;
+}
+
+.bar {
+    width: 24px;
+    border-radius: 6px 6px 0 0;
+    transition: height 0.35s ease, opacity 0.2s ease;
+    cursor: pointer;
+}
+
+.bar:hover {
+    opacity: 0.8;
+}
+
+.bar-in {
+    background-color: var(--success-green);
+}
+
+.bar-out {
+    background-color: var(--danger-red);
+}
+
+.chart-label {
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
 /* 7. REUSABLE TABLE & BADGES (Tabel & Label Status) */
 
 .table-container {
