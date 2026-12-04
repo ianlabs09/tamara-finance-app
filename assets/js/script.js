@@ -172,7 +172,9 @@ function initFormKlien() {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
 
-    const namaPerusahaan = document.getElementById("input-nama-perusahaan").value.trim();
+    const namaPerusahaan = document
+      .getElementById("input-nama-perusahaan")
+      .value.trim();
     const namaPic = document.getElementById("input-nama-pic").value.trim();
     const telepon = document.getElementById("input-telepon").value.trim();
     const email = document.getElementById("input-email").value.trim();
@@ -192,7 +194,7 @@ function initFormKlien() {
               <span class="action-link text-danger">Hapus</span>
             </td>
           </tr>
-        `
+        `,
       );
     }
 
@@ -209,8 +211,12 @@ function initFormVendor() {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
 
-    const namaVendor = document.getElementById("input-nama-vendor").value.trim();
-    const kategori = document.getElementById("input-kategori-vendor").value.trim();
+    const namaVendor = document
+      .getElementById("input-nama-vendor")
+      .value.trim();
+    const kategori = document
+      .getElementById("input-kategori-vendor")
+      .value.trim();
     const pic = document.getElementById("input-pic-vendor").value.trim();
     const email = document.getElementById("input-email-vendor").value.trim();
 
@@ -229,7 +235,7 @@ function initFormVendor() {
               <span class="action-link text-danger">Hapus</span>
             </td>
           </tr>
-        `
+        `,
       );
     }
 
@@ -247,9 +253,13 @@ function initFormLayanan() {
     e.preventDefault();
 
     const kode = document.getElementById("input-kode-layanan").value.trim();
-    const namaLayanan = document.getElementById("input-nama-layanan").value.trim();
+    const namaLayanan = document
+      .getElementById("input-nama-layanan")
+      .value.trim();
     const satuan = document.getElementById("input-satuan-layanan").value.trim();
-    const hargaRupiah = formatRupiah(document.getElementById("input-harga-layanan").value);
+    const hargaRupiah = formatRupiah(
+      document.getElementById("input-harga-layanan").value,
+    );
 
     const tbody = document.querySelector("#tab-layanan tbody");
     if (tbody) {
@@ -266,7 +276,7 @@ function initFormLayanan() {
               <span class="action-link text-danger">Hapus</span>
             </td>
           </tr>
-        `
+        `,
       );
     }
 
@@ -294,9 +304,13 @@ function initFormPO() {
     e.preventDefault();
 
     const noPo = document.getElementById("input-no-po").value.trim();
-    const tanggal = formatTanggalID(document.getElementById("input-tanggal-po").value);
+    const tanggal = formatTanggalID(
+      document.getElementById("input-tanggal-po").value,
+    );
     const klien = document.getElementById("input-klien-po").value.trim();
-    const nilaiRupiah = formatRupiah(document.getElementById("input-nilai-po").value);
+    const nilaiRupiah = formatRupiah(
+      document.getElementById("input-nilai-po").value,
+    );
     const statusPo = document.getElementById("input-status-po").value;
 
     const badgeClass = badgeMap[statusPo] || "badge-po";
@@ -321,7 +335,7 @@ function initFormPO() {
               ${tombolInvoice}
             </td>
           </tr>
-        `
+        `,
       );
     }
 
@@ -348,14 +362,20 @@ function initGenerateInvoice() {
     const klien = cells[2].textContent.trim();
     const nilaiTagihan = cells[3].textContent.trim();
 
-    if (!confirm(`Generate Invoice untuk PO "${noPo}" (${klien}) senilai ${nilaiTagihan}?`)) {
+    if (
+      !confirm(
+        `Generate Invoice untuk PO "${noPo}" (${klien}) senilai ${nilaiTagihan}?`,
+      )
+    ) {
       return;
     }
 
     const hariIni = new Date();
     const tahun = hariIni.getFullYear();
     const bulan = String(hariIni.getMonth() + 1).padStart(2, "0");
-    const nomorUrut = String(tbodyInvoice.querySelectorAll("tr").length + 1).padStart(3, "0");
+    const nomorUrut = String(
+      tbodyInvoice.querySelectorAll("tr").length + 1,
+    ).padStart(3, "0");
     const noInvoiceBaru = `INV/${tahun}/${bulan}/${nomorUrut}`;
 
     tbodyInvoice.insertAdjacentHTML(
@@ -372,7 +392,7 @@ function initGenerateInvoice() {
             <span class="action-link text-accent">Edit</span>
           </td>
         </tr>
-      `
+      `,
     );
 
     const badgePo = rowPo.querySelector(".badge");
@@ -383,7 +403,9 @@ function initGenerateInvoice() {
     }
 
     e.target.remove();
-    tampilkanToast(`Invoice ${noInvoiceBaru} berhasil dibuat! Cek di tab Daftar Invoice.`);
+    tampilkanToast(
+      `Invoice ${noInvoiceBaru} berhasil dibuat! Cek di tab Daftar Invoice.`,
+    );
   });
 }
 
@@ -401,9 +423,13 @@ function initFormInvoiceManual() {
     e.preventDefault();
 
     const noInvoice = document.getElementById("input-no-invoice").value.trim();
-    const tanggal = formatTanggalID(document.getElementById("input-tanggal-invoice").value);
+    const tanggal = formatTanggalID(
+      document.getElementById("input-tanggal-invoice").value,
+    );
     const klien = document.getElementById("input-klien-invoice").value.trim();
-    const totalRupiah = formatRupiah(document.getElementById("input-total-invoice").value);
+    const totalRupiah = formatRupiah(
+      document.getElementById("input-total-invoice").value,
+    );
     const statusInvoice = document.getElementById("input-status-invoice").value;
 
     const badgeClass = badgeMap[statusInvoice] || "badge-belum";
@@ -428,7 +454,7 @@ function initFormInvoiceManual() {
               ${aksiKedua}
             </td>
           </tr>
-        `
+        `,
       );
     }
 
@@ -439,8 +465,79 @@ function initFormInvoiceManual() {
 }
 
 // ============================================================================
-// 5. MODUL KEUANGAN (CATAT KAS & FILTER BULAN)
+// 5. MODUL KEUANGAN (CATAT KAS & FILTER BULAN DINAMIS)
 // ============================================================================
+
+const KAMUS_BULAN = {
+  jan: { kode: "01", nama: "Januari" },
+  feb: { kode: "02", nama: "Februari" },
+  mar: { kode: "03", nama: "Maret" },
+  apr: { kode: "04", nama: "April" },
+  mei: { kode: "05", nama: "Mei" },
+  jun: { kode: "06", nama: "Juni" },
+  jul: { kode: "07", nama: "Juli" },
+  agu: { kode: "08", nama: "Agustus" },
+  ags: { kode: "08", nama: "Agustus" },
+  agt: { kode: "08", nama: "Agustus" },
+  sep: { kode: "09", nama: "September" },
+  okt: { kode: "10", nama: "Oktober" },
+  nov: { kode: "11", nama: "November" },
+  des: { kode: "12", nama: "Desember" },
+};
+
+// Membaca teks tanggal tabel (misal "04 Okt 2026") menjadi { nilai: "2026-10", label: "Oktober 2026" }
+function ekstrakPeriode(teksTanggal) {
+  const bagian = teksTanggal.trim().split(/\s+/);
+  if (bagian.length < 3) return null;
+
+  const kunciBulan = bagian[1].toLowerCase().replace(".", "");
+  const tahun = bagian[2];
+  const infoBulan = KAMUS_BULAN[kunciBulan];
+
+  if (!infoBulan) return null;
+
+  return {
+    nilai: `${tahun}-${infoBulan.kode}`,
+    label: `${infoBulan.nama} ${tahun}`,
+  };
+}
+
+// Mengisi ulang opsi dropdown #filter-month secara otomatis dari seluruh baris tabel
+function perbaruiOpsiBulanKas() {
+  const filterMonth = document.getElementById("filter-month");
+  if (!filterMonth) return;
+
+  const pilihanSebelumnya = filterMonth.value;
+  const rowsKas = document.querySelectorAll(".table-container tbody tr");
+  const daftarPeriode = new Map();
+
+  // Kumpulkan semua pasangan Bulan & Tahun yang unik dari kolom pertama tabel
+  rowsKas.forEach((row) => {
+    const periode = ekstrakPeriode(row.querySelector("td").textContent);
+    if (periode) {
+      daftarPeriode.set(periode.nilai, periode.label);
+    }
+  });
+
+  // Urutkan dari periode terbaru ke terlama (misal: 2027-01 di atas 2026-10)
+  const periodeUrut = Array.from(daftarPeriode.entries()).sort((a, b) =>
+    b[0].localeCompare(a[0]),
+  );
+
+  // Rakit ulang isi <select> dimulai dari "Semua Bulan"
+  filterMonth.innerHTML = '<option value="">Semua Bulan</option>';
+  periodeUrut.forEach(([nilai, label]) => {
+    const option = document.createElement("option");
+    option.value = nilai;
+    option.textContent = label;
+    filterMonth.appendChild(option);
+  });
+
+  // Pertahankan pilihan bulan sebelumnya jika masih tersedia
+  if (daftarPeriode.has(pilihanSebelumnya)) {
+    filterMonth.value = pilihanSebelumnya;
+  }
+}
 
 function initFormKas() {
   const form = document.getElementById("form-catat-kas");
@@ -449,9 +546,14 @@ function initFormKas() {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
 
-    const tanggal = formatTanggalID(document.getElementById("input-tanggal-kas").value);
-    const isMasuk = document.getElementById("input-jenis-kas").value === "masuk";
-    const keterangan = document.getElementById("input-keterangan-kas").value.trim();
+    const tanggal = formatTanggalID(
+      document.getElementById("input-tanggal-kas").value,
+    );
+    const isMasuk =
+      document.getElementById("input-jenis-kas").value === "masuk";
+    const keterangan = document
+      .getElementById("input-keterangan-kas")
+      .value.trim();
     const kategori = document.getElementById("input-kategori-kas").value.trim();
     const nominalAngka = document.getElementById("input-nominal-kas").value;
 
@@ -472,9 +574,11 @@ function initFormKas() {
             <td>${kategori}</td>
             <td class="${classNominal}">${nominalFormatted}</td>
           </tr>
-        `
+        `,
       );
 
+      // Tambahkan bulan/tahun baru ke dropdown jika belum ada, lalu terapkan filter
+      perbaruiOpsiBulanKas();
       const filterMonth = document.getElementById("filter-month");
       if (filterMonth) filterMonth.dispatchEvent(new Event("change"));
     }
@@ -489,40 +593,18 @@ function initFilterBulanKas() {
   const filterMonth = document.getElementById("filter-month");
   if (!filterMonth) return;
 
-  const petaBulan = {
-    "01": "jan",
-    "02": "feb",
-    "03": "mar",
-    "04": "apr",
-    "05": "mei",
-    "06": "jun",
-    "07": "jul",
-    "08": "agu",
-    "09": "sep",
-    "10": "okt",
-    "11": "nov",
-    "12": "des",
-  };
+  // Bangun daftar bulan & tahun saat halaman pertama kali dibuka
+  perbaruiOpsiBulanKas();
 
   filterMonth.addEventListener("change", () => {
     const nilaiBulan = filterMonth.value;
     const rowsKas = document.querySelectorAll(".table-container tbody tr");
 
-    let targetTeks = "";
-    if (nilaiBulan !== "") {
-      const [tahun, kodeBulan] = nilaiBulan.split("-");
-      targetTeks = `${petaBulan[kodeBulan]} ${tahun}`;
-    }
-
     rowsKas.forEach((row) => {
-      const teksTanggal = row.querySelector("td").textContent.toLowerCase();
-      const cocokBulan =
-        targetTeks === "" ||
-        teksTanggal.includes(targetTeks) ||
-        (targetTeks.startsWith("agu") &&
-          teksTanggal.includes(targetTeks.replace("agu", "ags")));
-
-      row.style.display = cocokBulan ? "" : "none";
+      const periode = ekstrakPeriode(row.querySelector("td").textContent);
+      const cocok =
+        nilaiBulan === "" || (periode && periode.nilai === nilaiBulan);
+      row.style.display = cocok ? "" : "none";
     });
   });
 }
