@@ -243,6 +243,7 @@ function tutupModal(modalId) {
 function initTabs() {
   const tabButtons = document.querySelectorAll(".tab");
   const tabContents = document.querySelectorAll(".tab-content");
+  const topbarTitle = document.querySelector(".topbar-title");
 
   tabButtons.forEach((button) => {
     button.addEventListener("click", () => {
@@ -252,6 +253,10 @@ function initTabs() {
       button.classList.add("active");
       const targetContent = document.getElementById(button.dataset.target);
       if (targetContent) targetContent.classList.add("active");
+
+      if (topbarTitle && topbarTitle.textContent.startsWith("Master Data")) {
+        topbarTitle.textContent = `Master Data / ${button.textContent.trim()}`;
+      }
     });
   });
 }
@@ -318,6 +323,9 @@ function initModals() {
       }
 
       targetModal.classList.add("active");
+
+      const firstInput = targetModal.querySelector("input, select, textarea");
+      if (firstInput) firstInput.focus();
     });
   });
 
@@ -332,6 +340,13 @@ function initModals() {
     overlay.addEventListener("click", (e) => {
       if (e.target === overlay) closeOverlay();
     });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    document
+      .querySelectorAll(".modal-overlay.active")
+      .forEach((overlay) => overlay.classList.remove("active"));
   });
 }
 

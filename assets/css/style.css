@@ -1,5 +1,4 @@
-/* 1.CSS VARIABLES (Palet Warna Resmi TAMARA) */
-
+/* 1. CSS VARIABLES (Palet Warna Resmi TAMARA) */
 :root {
     --primary-blue: #192b8c;
     --light-blue: #00a8e8;
@@ -147,6 +146,7 @@ body {
     color: var(--primary-blue);
 }
 
+/* 5. DASHBOARD SUMMARY CARDS (Kartu Ringkasan) */
 .card-container {
     display: flex;
     gap: 25px;
@@ -189,7 +189,6 @@ body {
 }
 
 /* 6. DASHBOARD BOTTOM SECTION (Grafik & Table) */
-
 .bottom-section {
     display: flex;
     gap: 25px;
@@ -211,24 +210,6 @@ body {
     color: var(--primary-blue);
     margin-bottom: 20px;
     font-size: 16px;
-}
-
-.chart-box {
-    width: 100%;
-    flex: 1;
-    background: linear-gradient(180deg, rgba(0, 168, 232, 0.1) 0%, rgba(255, 255, 255, 0) 100%);
-    border-bottom: 2px solid var(--light-blue);
-    position: relative;
-}
-
-.chart-line {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 60%;
-    border-top: 3px dashed var(--light-blue);
-    opacity: 0.7;
 }
 
 .chart-header {
@@ -327,7 +308,6 @@ body {
 }
 
 /* 7. REUSABLE TABLE & BADGES (Tabel & Label Status) */
-
 .table-container {
     flex: 1;
     background-color: #ffffff;
@@ -380,7 +360,6 @@ tr:hover {
 }
 
 /* Komponen Badge Status */
-
 .badge {
     padding: 6px 12px;
     border-radius: 20px;
@@ -405,7 +384,6 @@ tr:hover {
 }
 
 /* 8. FORMS & SETTINGS CARD (Halaman Pengaturan) */
-
 .settings-card {
     background-color: #ffffff;
     padding: 30px;
@@ -465,7 +443,6 @@ tr:hover {
 }
 
 /* 9. REPORT GRID (Halaman Laporan Keuangan) */
-
 .report-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -602,7 +579,6 @@ select.form-control {
 }
 
 /* Variasi Warna Tombol */
-
 .btn-success {
     background-color: var(--success-green);
 }
@@ -624,7 +600,6 @@ select.form-control {
 }
 
 /* Warna Nominal Kas Masuk & Keluar */
-
 .amount-in {
     font-weight: 600;
     color: var(--success-green);
@@ -635,6 +610,7 @@ select.form-control {
     color: var(--danger-red);
 }
 
+/* 11. TABS, SEARCH & ACTION LINKS */
 .tabs {
     display: flex;
     gap: 20px;
@@ -706,7 +682,6 @@ select.form-control {
 }
 
 /* 12. SALES MODULE EXTRAS: PO BADGES, SMALL BUTTONS & PAGINATION */
-
 .code-primary {
     font-weight: 600;
     color: var(--primary-blue);
@@ -764,7 +739,6 @@ select.form-control {
 }
 
 /* 13. MODAL POP-UP DIALOG (Form Tambah Data) */
-
 .modal-overlay {
     position: fixed;
     inset: 0;
@@ -831,7 +805,6 @@ select.form-control {
 }
 
 /* 14. TOAST NOTIFICATION (Notifikasi Melayang di Pojok Kanan Bawah) */
-
 .toast-notification {
     position: fixed;
     bottom: 30px;
