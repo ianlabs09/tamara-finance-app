@@ -421,6 +421,11 @@ tr:hover {
     background-color: #c914dd;
 }
 
+.btn-download:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
 /* 10. ACTION BAR, BUTTONS & MUTATION STYLES (Modul Keuangan, Master Data, Penjualan) */
 .action-bar {
     display: flex;
