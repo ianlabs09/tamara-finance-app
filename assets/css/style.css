@@ -804,6 +804,39 @@ select.form-control {
     color: var(--text-main);
 }
 
+.detail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f1f5f9;
+    gap: 16px;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.detail-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.detail-value {
+    font-size: 13px;
+    color: var(--text-main);
+    font-weight: 600;
+    text-align: right;
+}
+
 /* 14. TOAST NOTIFICATION (Notifikasi Melayang di Pojok Kanan Bawah) */
 .toast-notification {
     position: fixed;

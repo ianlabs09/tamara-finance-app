@@ -236,6 +236,31 @@ function tutupModal(modalId) {
   if (modal) modal.classList.remove("active");
 }
 
+function bukaModalEdit(modalId, judulEdit) {
+  const modal = document.getElementById(modalId);
+  if (!modal) return;
+
+  const title = modal.querySelector(".modal-title");
+  const submitBtn = modal.querySelector('button[type="submit"]');
+  if (title) title.textContent = judulEdit;
+  if (submitBtn) submitBtn.textContent = "Simpan Perubahan";
+
+  modal.classList.add("active");
+  const firstInput = modal.querySelector("input, select, textarea");
+  if (firstInput) firstInput.focus();
+}
+
+function catatPelunasanKeKas(db, invoice) {
+  db.kas.unshift({
+    id: buatIdUnik(),
+    tanggalRaw: getTanggalHariIniISO(),
+    jenis: "masuk",
+    keterangan: `Pelunasan ${invoice.noInvoice} (${invoice.klien})`,
+    kategori: "Pendapatan Klien",
+    nominal: Number(invoice.total),
+  });
+}
+
 // ============================================================================
 // 3. KOMPONEN GLOBAL (TAB, PENCARIAN, MODAL, HAPUS BARIS)
 // ============================================================================
@@ -303,16 +328,53 @@ function initModals() {
   const modalTriggers = document.querySelectorAll("[data-modal]");
   const modalOverlays = document.querySelectorAll(".modal-overlay");
 
+  modalOverlays.forEach((overlay) => {
+    const closeBtn = overlay.querySelector(".modal-close");
+    const cancelBtn = overlay.querySelector(".btn-cancel");
+    const closeOverlay = () => overlay.classList.remove("active");
+
+    // Simpan teks judul & tombol bawaan agar bisa dikembalikan setelah mode Edit
+    const modalTitle = overlay.querySelector(".modal-title");
+    const submitBtn = overlay.querySelector('button[type="submit"]');
+    if (modalTitle && !modalTitle.dataset.defaultText) {
+      modalTitle.dataset.defaultText = modalTitle.textContent;
+    }
+    if (submitBtn && !submitBtn.dataset.defaultText) {
+      submitBtn.dataset.defaultText = submitBtn.textContent;
+    }
+
+    if (closeBtn) closeBtn.addEventListener("click", closeOverlay);
+    if (cancelBtn) cancelBtn.addEventListener("click", closeOverlay);
+
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeOverlay();
+    });
+  });
+
   modalTriggers.forEach((trigger) => {
     trigger.addEventListener("click", () => {
       const targetModal = document.getElementById(trigger.dataset.modal);
       if (!targetModal) return;
 
+      // Reset form & kembalikan judul/tombol ke mode Tambah
+      const form = targetModal.querySelector("form");
+      if (form) {
+        delete form.dataset.editId;
+        form.reset();
+      }
+
+      const modalTitle = targetModal.querySelector(".modal-title");
+      const submitBtn = targetModal.querySelector('button[type="submit"]');
+      if (modalTitle && modalTitle.dataset.defaultText) {
+        modalTitle.textContent = modalTitle.dataset.defaultText;
+      }
+      if (submitBtn && submitBtn.dataset.defaultText) {
+        submitBtn.textContent = submitBtn.dataset.defaultText;
+      }
+
       const tipeKas = trigger.dataset.tipe;
       if (tipeKas) {
         const selectJenis = document.getElementById("input-jenis-kas");
-        const modalTitle = targetModal.querySelector(".modal-title");
-
         if (selectJenis) selectJenis.value = tipeKas;
         if (modalTitle) {
           modalTitle.textContent =
@@ -323,22 +385,8 @@ function initModals() {
       }
 
       targetModal.classList.add("active");
-
       const firstInput = targetModal.querySelector("input, select, textarea");
       if (firstInput) firstInput.focus();
-    });
-  });
-
-  modalOverlays.forEach((overlay) => {
-    const closeBtn = overlay.querySelector(".modal-close");
-    const cancelBtn = overlay.querySelector(".btn-cancel");
-    const closeOverlay = () => overlay.classList.remove("active");
-
-    if (closeBtn) closeBtn.addEventListener("click", closeOverlay);
-    if (cancelBtn) cancelBtn.addEventListener("click", closeOverlay);
-
-    overlay.addEventListener("click", (e) => {
-      if (e.target === overlay) closeOverlay();
     });
   });
 
@@ -588,24 +636,34 @@ function initFormKlien() {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
 
-    const namaPerusahaan = document
-      .getElementById("input-nama-perusahaan")
-      .value.trim();
-
-    const db = getDatabase();
-    db.klien.push({
-      id: buatIdUnik(),
-      namaPerusahaan,
+    const dataBaru = {
+      namaPerusahaan: document
+        .getElementById("input-nama-perusahaan")
+        .value.trim(),
       namaPic: document.getElementById("input-nama-pic").value.trim(),
       telepon: document.getElementById("input-telepon").value.trim(),
       email: document.getElementById("input-email").value.trim(),
-    });
+    };
+
+    const db = getDatabase();
+    const editId = form.dataset.editId;
+
+    if (editId) {
+      const idx = db.klien.findIndex((item) => item.id === editId);
+      if (idx !== -1) db.klien[idx] = { id: editId, ...dataBaru };
+      delete form.dataset.editId;
+      tampilkanToast(`Klien "${dataBaru.namaPerusahaan}" berhasil diperbarui!`);
+    } else {
+      db.klien.push({ id: buatIdUnik(), ...dataBaru });
+      tampilkanToast(
+        `Klien "${dataBaru.namaPerusahaan}" berhasil ditambahkan!`,
+      );
+    }
+
     saveDatabase(db);
     renderMasterData();
-
     form.reset();
     tutupModal("modal-klien");
-    tampilkanToast(`Klien "${namaPerusahaan}" berhasil ditambahkan!`);
   });
 }
 
@@ -616,24 +674,30 @@ function initFormVendor() {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
 
-    const namaVendor = document
-      .getElementById("input-nama-vendor")
-      .value.trim();
-
-    const db = getDatabase();
-    db.vendor.push({
-      id: buatIdUnik(),
-      namaVendor,
+    const dataBaru = {
+      namaVendor: document.getElementById("input-nama-vendor").value.trim(),
       kategori: document.getElementById("input-kategori-vendor").value.trim(),
       pic: document.getElementById("input-pic-vendor").value.trim(),
       email: document.getElementById("input-email-vendor").value.trim(),
-    });
+    };
+
+    const db = getDatabase();
+    const editId = form.dataset.editId;
+
+    if (editId) {
+      const idx = db.vendor.findIndex((item) => item.id === editId);
+      if (idx !== -1) db.vendor[idx] = { id: editId, ...dataBaru };
+      delete form.dataset.editId;
+      tampilkanToast(`Vendor "${dataBaru.namaVendor}" berhasil diperbarui!`);
+    } else {
+      db.vendor.push({ id: buatIdUnik(), ...dataBaru });
+      tampilkanToast(`Vendor "${dataBaru.namaVendor}" berhasil ditambahkan!`);
+    }
+
     saveDatabase(db);
     renderMasterData();
-
     form.reset();
     tutupModal("modal-vendor");
-    tampilkanToast(`Vendor "${namaVendor}" berhasil ditambahkan!`);
   });
 }
 
@@ -644,24 +708,81 @@ function initFormLayanan() {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
 
-    const namaLayanan = document
-      .getElementById("input-nama-layanan")
-      .value.trim();
-
-    const db = getDatabase();
-    db.layanan.push({
-      id: buatIdUnik(),
+    const dataBaru = {
       kode: document.getElementById("input-kode-layanan").value.trim(),
-      namaLayanan,
+      namaLayanan: document.getElementById("input-nama-layanan").value.trim(),
       satuan: document.getElementById("input-satuan-layanan").value.trim(),
       harga: Number(document.getElementById("input-harga-layanan").value),
-    });
+    };
+
+    const db = getDatabase();
+    const editId = form.dataset.editId;
+
+    if (editId) {
+      const idx = db.layanan.findIndex((item) => item.id === editId);
+      if (idx !== -1) db.layanan[idx] = { id: editId, ...dataBaru };
+      delete form.dataset.editId;
+      tampilkanToast(`Layanan "${dataBaru.namaLayanan}" berhasil diperbarui!`);
+    } else {
+      db.layanan.push({ id: buatIdUnik(), ...dataBaru });
+      tampilkanToast(`Layanan "${dataBaru.namaLayanan}" berhasil ditambahkan!`);
+    }
+
     saveDatabase(db);
     renderMasterData();
-
     form.reset();
     tutupModal("modal-layanan");
-    tampilkanToast(`Layanan "${namaLayanan}" berhasil ditambahkan!`);
+  });
+}
+
+function initEditMasterData() {
+  document.addEventListener("click", (e) => {
+    const isEditLink =
+      e.target.classList.contains("action-link") &&
+      e.target.textContent.trim() === "Edit";
+    if (!isEditLink) return;
+
+    const row = e.target.closest("tr");
+    if (!row) return;
+
+    const { koleksi, id } = row.dataset;
+    const db = getDatabase();
+
+    if (koleksi === "klien") {
+      const item = db.klien.find((k) => k.id === id);
+      const form = document.getElementById("form-tambah-klien");
+      if (!item || !form) return;
+
+      document.getElementById("input-nama-perusahaan").value =
+        item.namaPerusahaan;
+      document.getElementById("input-nama-pic").value = item.namaPic;
+      document.getElementById("input-telepon").value = item.telepon;
+      document.getElementById("input-email").value = item.email;
+      form.dataset.editId = item.id;
+      bukaModalEdit("modal-klien", "Edit Data Klien");
+    } else if (koleksi === "vendor") {
+      const item = db.vendor.find((v) => v.id === id);
+      const form = document.getElementById("form-tambah-vendor");
+      if (!item || !form) return;
+
+      document.getElementById("input-nama-vendor").value = item.namaVendor;
+      document.getElementById("input-kategori-vendor").value = item.kategori;
+      document.getElementById("input-pic-vendor").value = item.pic;
+      document.getElementById("input-email-vendor").value = item.email;
+      form.dataset.editId = item.id;
+      bukaModalEdit("modal-vendor", "Edit Data Vendor");
+    } else if (koleksi === "layanan") {
+      const item = db.layanan.find((l) => l.id === id);
+      const form = document.getElementById("form-tambah-layanan");
+      if (!item || !form) return;
+
+      document.getElementById("input-kode-layanan").value = item.kode;
+      document.getElementById("input-nama-layanan").value = item.namaLayanan;
+      document.getElementById("input-satuan-layanan").value = item.satuan;
+      document.getElementById("input-harga-layanan").value = item.harga;
+      form.dataset.editId = item.id;
+      bukaModalEdit("modal-layanan", "Edit Data Layanan / Produk");
+    }
   });
 }
 
@@ -689,7 +810,7 @@ function renderPenjualan() {
             : '<button type="button" class="btn btn-primary btn-sm">Generate Invoice</button>';
 
         return `
-          <tr data-id="${item.id}">
+          <tr data-koleksi="po" data-id="${item.id}">
             <td class="code-primary">${item.noPo}</td>
             <td>${formatTanggalID(item.tanggalRaw)}</td>
             <td>${item.klien}</td>
@@ -722,7 +843,7 @@ function renderPenjualan() {
             : '<span class="action-link text-accent">Edit</span>';
 
         return `
-          <tr data-id="${item.id}">
+          <tr data-koleksi="invoice" data-id="${item.id}">
             <td class="code-primary">${item.noInvoice}</td>
             <td>${formatTanggalID(item.tanggalRaw)}</td>
             <td>${item.klien}</td>
@@ -820,24 +941,176 @@ function initFormInvoiceManual() {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
 
-    const noInvoice = document.getElementById("input-no-invoice").value.trim();
-
-    const db = getDatabase();
-    db.invoice.unshift({
-      id: buatIdUnik(),
-      noInvoice,
+    const dataBaru = {
+      noInvoice: document.getElementById("input-no-invoice").value.trim(),
       tanggalRaw: document.getElementById("input-tanggal-invoice").value,
       klien: document.getElementById("input-klien-invoice").value.trim(),
       total: Number(document.getElementById("input-total-invoice").value),
       status: document.getElementById("input-status-invoice").value,
-    });
+    };
+
+    const db = getDatabase();
+    const editId = form.dataset.editId;
+
+    if (editId) {
+      const existing = db.invoice.find((inv) => inv.id === editId);
+      if (existing) {
+        const baruLunas =
+          existing.status !== "Lunas" && dataBaru.status === "Lunas";
+
+        Object.assign(existing, dataBaru);
+
+        // Otomatis catat ke Buku Kas jika status berubah menjadi Lunas
+        if (baruLunas) {
+          catatPelunasanKeKas(db, existing);
+          tampilkanToast(
+            `Invoice ${existing.noInvoice} lunas & otomatis masuk ke Buku Kas!`,
+          );
+        } else {
+          tampilkanToast(`Invoice ${existing.noInvoice} berhasil diperbarui!`);
+        }
+      }
+      delete form.dataset.editId;
+    } else {
+      const invoiceBaru = { id: buatIdUnik(), ...dataBaru };
+      db.invoice.unshift(invoiceBaru);
+
+      if (invoiceBaru.status === "Lunas") {
+        catatPelunasanKeKas(db, invoiceBaru);
+        tampilkanToast(
+          `Invoice ${invoiceBaru.noInvoice} (Lunas) tersimpan & dicatat ke Buku Kas!`,
+        );
+      } else {
+        tampilkanToast(`Invoice ${invoiceBaru.noInvoice} berhasil disimpan!`);
+      }
+    }
+
     saveDatabase(db);
     renderPenjualan();
-
     form.reset();
     tutupModal("modal-invoice");
-    tampilkanToast(`Invoice ${noInvoice} berhasil disimpan!`);
   });
+}
+
+function initPenjualanActions() {
+  const modalDetail = document.getElementById("modal-detail");
+  const detailTitle = document.getElementById("detail-modal-title");
+  const detailBody = document.getElementById("detail-modal-body");
+  const btnTandaiLunas = document.getElementById("btn-tandai-lunas");
+
+  const badgePoMap = {
+    Baru: "badge-po",
+    Diproses: "badge-proses",
+    Ditagihkan: "badge-lunas",
+  };
+  const badgeInvMap = {
+    "Belum Dibayar": "badge-belum",
+    Lunas: "badge-lunas",
+    Draft: "badge-draft",
+  };
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.classList.contains("action-link")) return;
+
+    const row = e.target.closest("tr");
+    if (!row) return;
+
+    const { koleksi, id } = row.dataset;
+    const aksi = e.target.textContent.trim();
+    const db = getDatabase();
+
+    // 1. Lihat Detail PO
+    if (koleksi === "po" && aksi === "Lihat Detail" && modalDetail) {
+      const po = db.po.find((item) => item.id === id);
+      if (!po) return;
+
+      detailTitle.textContent = "Detail Purchase Order (PO)";
+      detailBody.innerHTML = `
+        <div class="detail-row"><span class="detail-label">Nomor PO</span><span class="detail-value code-primary">${po.noPo}</span></div>
+        <div class="detail-row"><span class="detail-label">Tanggal PO</span><span class="detail-value">${formatTanggalID(po.tanggalRaw)}</span></div>
+        <div class="detail-row"><span class="detail-label">Klien / Customer</span><span class="detail-value">${po.klien}</span></div>
+        <div class="detail-row"><span class="detail-label">Nilai Proyek</span><span class="detail-value">${formatRupiah(po.nilai)}</span></div>
+        <div class="detail-row"><span class="detail-label">Status PO</span><span class="badge ${badgePoMap[po.status] || "badge-po"}">${po.status}</span></div>
+      `;
+      if (btnTandaiLunas) btnTandaiLunas.style.display = "none";
+      modalDetail.classList.add("active");
+    }
+
+    // 2. Lihat Detail Invoice (sekalian menampilkan tombol cepat Tandai Lunas)
+    if (koleksi === "invoice" && aksi === "Lihat" && modalDetail) {
+      const inv = db.invoice.find((item) => item.id === id);
+      if (!inv) return;
+
+      detailTitle.textContent = "Detail Invoice (Tagihan)";
+      detailBody.innerHTML = `
+        <div class="detail-row"><span class="detail-label">Nomor Invoice</span><span class="detail-value code-primary">${inv.noInvoice}</span></div>
+        <div class="detail-row"><span class="detail-label">Tanggal Invoice</span><span class="detail-value">${formatTanggalID(inv.tanggalRaw)}</span></div>
+        <div class="detail-row"><span class="detail-label">Klien / Customer</span><span class="detail-value">${inv.klien}</span></div>
+        <div class="detail-row"><span class="detail-label">Total Tagihan</span><span class="detail-value">${formatRupiah(inv.total)}</span></div>
+        <div class="detail-row"><span class="detail-label">Status</span><span class="badge ${badgeInvMap[inv.status] || "badge-belum"}">${inv.status}</span></div>
+        <div class="detail-row"><span class="detail-label">Penerbit</span><span class="detail-value">${db.pengaturan.companyName}</span></div>
+        <div class="detail-row"><span class="detail-label">Rekening Pembayaran</span><span class="detail-value">${db.pengaturan.bankInfo}</span></div>
+      `;
+
+      if (btnTandaiLunas) {
+        if (inv.status !== "Lunas") {
+          btnTandaiLunas.style.display = "inline-block";
+          btnTandaiLunas.dataset.id = inv.id;
+        } else {
+          btnTandaiLunas.style.display = "none";
+        }
+      }
+      modalDetail.classList.add("active");
+    }
+
+    // 3. Edit Invoice
+    if (koleksi === "invoice" && aksi === "Edit") {
+      const inv = db.invoice.find((item) => item.id === id);
+      const form = document.getElementById("form-tambah-invoice");
+      if (!inv || !form) return;
+
+      document.getElementById("input-no-invoice").value = inv.noInvoice;
+      document.getElementById("input-tanggal-invoice").value = inv.tanggalRaw;
+      document.getElementById("input-klien-invoice").value = inv.klien;
+      document.getElementById("input-total-invoice").value = inv.total;
+      document.getElementById("input-status-invoice").value = inv.status;
+      form.dataset.editId = inv.id;
+      bukaModalEdit("modal-invoice", "Edit Data Invoice");
+    }
+
+    // 4. Unduh PDF Invoice (khusus status Lunas)
+    if (koleksi === "invoice" && aksi === "Unduh PDF") {
+      const inv = db.invoice.find((item) => item.id === id);
+      if (inv) tampilkanToast(`Invoice ${inv.noInvoice}.pdf berhasil diunduh!`);
+    }
+  });
+
+  // Tombol cepat "Tandai Lunas" di dalam modal Detail Invoice
+  if (btnTandaiLunas) {
+    btnTandaiLunas.addEventListener("click", () => {
+      const id = btnTandaiLunas.dataset.id;
+      const db = getDatabase();
+      const inv = db.invoice.find((item) => item.id === id);
+      if (!inv || inv.status === "Lunas") return;
+
+      if (
+        !confirm(
+          `Tandai Invoice "${inv.noInvoice}" (${formatRupiah(inv.total)}) sebagai LUNAS dan catat ke Buku Kas?`,
+        )
+      ) {
+        return;
+      }
+
+      inv.status = "Lunas";
+      catatPelunasanKeKas(db, inv);
+      saveDatabase(db);
+      renderPenjualan();
+      tutupModal("modal-detail");
+      tampilkanToast(
+        `Invoice ${inv.noInvoice} lunas & otomatis masuk ke Buku Kas!`,
+      );
+    });
+  }
 }
 
 // ============================================================================
@@ -1034,10 +1307,12 @@ document.addEventListener("DOMContentLoaded", () => {
   initFormKlien();
   initFormVendor();
   initFormLayanan();
+  initEditMasterData();
 
   initFormPO();
   initGenerateInvoice();
   initFormInvoiceManual();
+  initPenjualanActions();
 
   initFormKas();
   initFilterBulanKas();
